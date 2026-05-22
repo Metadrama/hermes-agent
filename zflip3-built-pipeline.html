@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Z Flip 3 built pipeline map</title>
+<style>
+  :root {
+    --bg: #020617;
+    --panel: rgba(15, 23, 42, 0.72);
+    --panel2: rgba(2, 6, 23, 0.72);
+    --grid: #1e293b;
+    --text: #e5eefb;
+    --muted: #94a3b8;
+    --cyan: #22d3ee;
+    --violet: #a78bfa;
+    --amber: #fbbf24;
+    --emerald: #34d399;
+    --rose: #fb7185;
+    --slate: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 20% 10%, rgba(34, 211, 238, 0.06), transparent 22%),
+                radial-gradient(circle at 80% 20%, rgba(167, 139, 250, 0.06), transparent 24%),
+                var(--bg);
+    color: var(--text);
+    font-family: JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    padding: 12px;
+  }
+  .frame {
+    max-width: 1500px;
+    margin: 0 auto;
+  }
+  .header {
+    margin-bottom: 12px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12);
+  }
+  h1 {
+    font-size: 20px;
+    line-height: 1.2;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .sub {
+    color: var(--muted);
+    margin-left: 24px;
+    font-size: 13px;
+    line-height: 1.4;
+    max-width: 1300px;
+  }
+  .card {
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.84), rgba(2, 6, 23, 0.84));
+    border-radius: 18px;
+    padding: 12px 18px;
+    overflow: hidden;
+  }
+  svg { display: block; width: 100%; height: auto; }
+  .box { fill: rgba(15, 23, 42, 0.72); stroke: rgba(148, 163, 184, 0.35); stroke-width: 1.2; }
+  .box2 { fill: rgba(2, 6, 23, 0.65); stroke: rgba(148, 163, 184, 0.35); stroke-width: 1.2; }
+  .lane { fill: rgba(15, 23, 42, 0.30); stroke: rgba(148, 163, 184, 0.18); stroke-width: 1; }
+  .stock { fill: rgba(30, 41, 59, 0.55); stroke: rgba(148, 163, 184, 0.45); }
+  .magisk { fill: rgba(120, 53, 15, 0.18); stroke: rgba(251, 191, 36, 0.90); stroke-dasharray: 8 5; }
+  .root { fill: rgba(15, 23, 42, 0.85); stroke: rgba(148, 163, 184, 0.50); }
+  .chroot { fill: rgba(6, 78, 59, 0.30); stroke: rgba(52, 211, 153, 0.90); }
+  .termux { fill: rgba(8, 51, 68, 0.34); stroke: rgba(34, 211, 238, 0.92); }
+  .data { fill: rgba(76, 29, 149, 0.28); stroke: rgba(167, 139, 250, 0.92); }
+  .module { fill: rgba(15, 23, 42, 0.88); stroke-width: 1.15; }
+  .m-ssh { stroke: #94a3b8; }
+  .m-debian { stroke: #34d399; }
+  .m-hermes { stroke: #a78bfa; }
+  .m-bridge { stroke: #22d3ee; }
+  .m-headless { stroke: #fb7185; }
+  .m-tailscale { stroke: #fbbf24; }
+  .t1 { fill: #f8fafc; font-size: 14px; font-weight: 700; }
+  .t2 { fill: var(--muted); font-size: 11px; }
+  .t3 { fill: #cbd5e1; font-size: 11px; }
+  .t4 { fill: #e2e8f0; font-size: 10px; }
+  .tag { fill: #e2e8f0; font-size: 10px; font-weight: 700; }
+  .small { fill: #94a3b8; font-size: 9px; }
+  .edge { stroke: #94a3b8; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+  .edge-cyan { stroke: var(--cyan); }
+  .edge-violet { stroke: var(--violet); }
+  .edge-emerald { stroke: var(--emerald); }
+  .edge-amber { stroke: var(--amber); }
+  .edge-rose { stroke: var(--rose); }
+  .edge-dashed { stroke-dasharray: 6 5; }
+  .dash { stroke-dasharray: 4 4; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="header">
+      <div class="row"><div class="dot"></div><h1>Z Flip 3 built pipeline map</h1></div>
+      <div class="sub">From stock Samsung / Android base to Magisk modules, root SSH, Debian chroot, Termux, Termux:API, Hermes, ADB, and the persistent <code>/data</code> paths they actually touch.</div>
+    </div>
+
+    <div class="card">
+      <svg viewBox="0 0 1500 930" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Z Flip 3 built pipeline map">
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/>
+          </pattern>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <rect x="0" y="0" width="1500" height="930" fill="#020617"/>
+        <rect x="0" y="0" width="1500" height="930" fill="url(#grid)" opacity="0.9"/>
+
+        <!-- Stock Samsung / Android base -->
+        <rect class="lane" x="28" y="96" width="1444" height="132" rx="16"/>
+        <text class="t1" x="52" y="123">stock samsung / android base</text>
+        <text class="t2" x="52" y="143">kernel, init, /system, /vendor, adbd, and the built-in system tools</text>
+
+        <rect class="stock" x="54" y="160" width="168" height="44" rx="10"/>
+        <text class="t3" x="138" y="179" text-anchor="middle">kernel + init</text>
+        <text class="small" x="138" y="195" text-anchor="middle">boot / process tree</text>
+
+        <rect class="stock" x="242" y="160" width="150" height="44" rx="10"/>
+        <text class="t3" x="317" y="179" text-anchor="middle">/system</text>
+        <text class="small" x="317" y="195" text-anchor="middle">framework + tools</text>
+
+        <rect class="stock" x="412" y="160" width="150" height="44" rx="10"/>
+        <text class="t3" x="487" y="179" text-anchor="middle">/vendor</text>
+        <text class="small" x="487" y="195" text-anchor="middle">device blobs</text>
+
+        <rect class="stock" x="582" y="160" width="120" height="44" rx="10"/>
+        <text class="t3" x="642" y="178" text-anchor="middle">adbd</text>
+        <text class="small" x="642" y="194" text-anchor="middle">ADB daemon</text>
+
+        <rect class="stock" x="722" y="160" width="128" height="44" rx="10"/>
+        <text class="t3" x="786" y="178" text-anchor="middle">input</text>
+        <text class="small" x="786" y="194" text-anchor="middle">touch / key events</text>
+
+        <rect class="stock" x="870" y="160" width="128" height="44" rx="10"/>
+        <text class="t3" x="934" y="178" text-anchor="middle">uiautomator</text>
+        <text class="small" x="934" y="194" text-anchor="middle">UI automation</text>
+
+        <rect class="stock" x="1018" y="160" width="128" height="44" rx="10"/>
+        <text class="t3" x="1082" y="178" text-anchor="middle">screencap</text>
+        <text class="small" x="1082" y="194" text-anchor="middle">screen capture</text>
+
+        <rect class="stock" x="1166" y="160" width="120" height="44" rx="10"/>
+        <text class="t3" x="1226" y="178" text-anchor="middle">cmd</text>
+        <text class="small" x="1226" y="194" text-anchor="middle">system service cli</text>
+
+        <rect class="stock" x="1306" y="160" width="140" height="44" rx="10"/>
+        <text class="t3" x="1376" y="178" text-anchor="middle">dumpsys</text>
+        <text class="small" x="1376" y="194" text-anchor="middle">service introspection</text>
+
+        <!-- Magisk layer -->
+        <rect class="lane" x="28" y="250" width="1444" height="238" rx="16"/>
+        <text class="t1" x="52" y="277">magisk boot graph</text>
+        <text class="t2" x="52" y="297">boot-time modules that wire the custom stack into the device</text>
+
+        <rect class="box2 magisk" x="60" y="318" width="220" height="110" rx="14"/>
+        <text class="t1" x="170" y="348" text-anchor="middle">magisk daemon</text>
+        <text class="t2" x="170" y="370" text-anchor="middle">/data/adb / service.d</text>
+        <text class="t2" x="170" y="390" text-anchor="middle">starts modules on boot</text>
+
+        <line class="edge edge-amber" x1="280" y1="372" x2="328" y2="372"/>
+        <line class="edge edge-amber" x1="280" y1="372" x2="328" y2="372" opacity="0"/>
+
+        <rect class="box2 module m-ssh" x="332" y="312" width="214" height="74" rx="12"/>
+        <text class="t1" x="439" y="340" text-anchor="middle">ssh module</text>
+        <text class="t2" x="439" y="360" text-anchor="middle">/data/adb/modules/ssh/service.sh</text>
+
+        <rect class="box2 module m-debian" x="566" y="312" width="234" height="74" rx="12"/>
+        <text class="t1" x="683" y="340" text-anchor="middle">debian_core</text>
+        <text class="t2" x="683" y="360" text-anchor="middle">mounts /data/local/debian</text>
+
+        <rect class="box2 module m-hermes" x="820" y="312" width="238" height="74" rx="12"/>
+        <text class="t1" x="939" y="340" text-anchor="middle">hermes-gateway</text>
+        <text class="t2" x="939" y="360" text-anchor="middle">launches termux hermes</text>
+
+        <rect class="box2 module m-bridge" x="332" y="404" width="214" height="56" rx="12"/>
+        <text class="t1" x="439" y="430" text-anchor="middle">godmode_bridge</text>
+        <text class="t2" x="439" y="448" text-anchor="middle">fifo bridge in /data/local/debian/tmp</text>
+
+        <rect class="box2 module m-headless" x="566" y="404" width="234" height="56" rx="12"/>
+        <text class="t1" x="683" y="430" text-anchor="middle">samsung_headless_tweaks</text>
+        <text class="t2" x="683" y="448" text-anchor="middle">panel off, doze off, heartbeat</text>
+
+        <rect class="box2 module m-tailscale" x="820" y="404" width="238" height="56" rx="12"/>
+        <text class="t1" x="939" y="430" text-anchor="middle">magisk-tailscaled</text>
+        <text class="t2" x="939" y="448" text-anchor="middle">tailnet transport after boot</text>
+
+        <!-- arrows from Magisk daemon to modules -->
+        <line class="edge edge-amber" x1="280" y1="350" x2="332" y2="350"/>
+        <line class="edge edge-amber" x1="280" y1="362" x2="566" y2="348"/>
+        <line class="edge edge-amber" x1="280" y1="374" x2="820" y2="348"/>
+        <line class="edge edge-amber" x1="280" y1="398" x2="332" y2="430"/>
+        <line class="edge edge-amber" x1="280" y1="410" x2="566" y2="430"/>
+        <line class="edge edge-amber" x1="280" y1="422" x2="820" y2="430"/>
+
+        <!-- Runtime islands -->
+        <rect class="lane" x="28" y="508" width="1444" height="286" rx="16"/>
+        <text class="t1" x="52" y="535">runtime islands</text>
+        <text class="t2" x="52" y="555">the actual shells and app runtimes the modules start or feed</text>
+
+        <rect class="box root" x="58" y="588" width="346" height="158" rx="16"/>
+        <text class="t1" x="80" y="618">root ssh shell</text>
+        <text class="t2" x="80" y="640">entry point: /data/ssh/root</text>
+        <text class="t3" x="80" y="668">• root PATH is stripped</text>
+        <text class="t3" x="80" y="688">• not the live Hermes runtime</text>
+        <text class="t3" x="80" y="708">• can reach stock tools and chroot</text>
+
+        <rect class="box chroot" x="432" y="588" width="500" height="158" rx="16"/>
+        <text class="t1" x="456" y="618">debian chroot</text>
+        <text class="t2" x="456" y="640">/data/local/debian</text>
+        <text class="t3" x="456" y="668">• wrapper at /usr/local/bin/hermes</text>
+        <text class="t3" x="456" y="688">• helper tools: python3, adb, ffmpeg</text>
+        <text class="t3" x="456" y="708">• bind mounts + bridge_in / bridge_out</text>
+
+        <rect class="box termux" x="962" y="588" width="482" height="158" rx="16"/>
+        <text class="t1" x="986" y="618">termux runtime</text>
+        <text class="t2" x="986" y="640">live binary: /data/data/com.termux/files/usr/bin/hermes</text>
+        <text class="t3" x="986" y="668">• live state: /data/data/com.termux/files/home/.hermes</text>
+        <text class="t3" x="986" y="688">• termux-api package for Android service calls</text>
+        <text class="t3" x="986" y="708">• termux-* utilities and the gateway process</text>
+
+        <!-- module to runtime arrows -->
+        <path class="edge edge-violet" d="M 440 386 C 440 466, 230 516, 230 588"/>
+        <text class="t4" x="293" y="478">opensshd</text>
+
+        <path class="edge edge-emerald" d="M 682 386 C 682 466, 670 512, 670 588"/>
+        <text class="t4" x="698" y="478">mounts</text>
+
+        <path class="edge edge-violet" d="M 939 386 C 939 456, 1140 506, 1140 588"/>
+        <text class="t4" x="1030" y="470">launches hermes</text>
+
+        <path class="edge edge-cyan edge-dashed" d="M 439 460 C 500 510, 540 540, 590 588"/>
+        <text class="t4" x="505" y="534">fifo bridge</text>
+
+        <path class="edge edge-rose" d="M 683 460 C 736 510, 780 540, 820 588"/>
+        <text class="t4" x="738" y="534">headless control</text>
+
+        <path class="edge edge-amber" d="M 939 460 C 1010 510, 1080 540, 1140 588"/>
+        <text class="t4" x="1000" y="535">tailnet</text>
+
+        <!-- ADB / Termux API / shared data -->
+        <rect class="lane" x="28" y="808" width="1444" height="96" rx="16"/>
+        <text class="t1" x="52" y="834">persistent /data and service interfaces</text>
+
+        <rect class="box2 data" x="56" y="848" width="272" height="38" rx="10"/>
+        <text class="t3" x="70" y="872">/data/adb/modules</text>
+        <text class="small" x="210" y="872" text-anchor="end">magisk module state</text>
+
+        <rect class="box2 data" x="346" y="848" width="250" height="38" rx="10"/>
+        <text class="t3" x="360" y="872">/data/local/debian</text>
+        <text class="small" x="584" y="872" text-anchor="end">chroot rootfs</text>
+
+        <rect class="box2 data" x="614" y="848" width="314" height="38" rx="10"/>
+        <text class="t3" x="628" y="872">/data/data/com.termux/files/home/.hermes</text>
+        <text class="small" x="910" y="872" text-anchor="end">live Hermes state</text>
+
+        <rect class="box2 data" x="946" y="848" width="220" height="38" rx="10"/>
+        <text class="t3" x="960" y="872">/data/media/0</text>
+        <text class="small" x="1150" y="872" text-anchor="end">shared storage</text>
+
+        <rect class="box2 data" x="1184" y="848" width="260" height="38" rx="10"/>
+        <text class="t3" x="1198" y="872">termux-api ↔ Android services</text>
+        <text class="small" x="1428" y="872" text-anchor="end">camera, clipboard, wakelock, etc.</text>
+
+        <!-- lines down to data strip -->
+        <line class="edge edge-violet" x1="230" y1="746" x2="230" y2="848"/>
+        <line class="edge edge-emerald" x1="682" y1="746" x2="682" y2="848"/>
+        <line class="edge edge-violet" x1="1140" y1="746" x2="1140" y2="848"/>
+
+        <line class="edge edge-cyan edge-dashed" x1="802" y1="214" x2="802" y2="238" opacity="0"/>
+
+        <!-- ADB and Android API callouts -->
+        <rect class="box2" x="1230" y="588" width="184" height="46" rx="10"/>
+        <text class="t3" x="1322" y="607" text-anchor="middle">adb client in chroot</text>
+        <text class="small" x="1322" y="624" text-anchor="middle">talks to adbd on 22/ADB</text>
+        <path class="edge edge-cyan" d="M 930 700 C 1090 700, 1160 688, 1230 650"/>
+        <text class="t4" x="1110" y="682">adb</text>
+
+        <rect class="box2" x="58" y="760" width="346" height="34" rx="10"/>
+        <text class="t3" x="230" y="781" text-anchor="middle">root shell can use stock tools like input, uiautomator, screencap, cmd, dumpsys</text>
+
+        <rect class="box2" x="962" y="760" width="482" height="34" rx="10"/>
+        <text class="t3" x="1203" y="781" text-anchor="middle">Hermes in Termux is the live gateway process started by Magisk</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

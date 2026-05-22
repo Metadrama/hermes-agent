@@ -1,0 +1,9 @@
+name: vertex
+version: 1.0.0
+description: Google Cloud Vertex AI provider profile (uses Gemini native client with ADC auth)
+author: Metadrama
+tags:
+  - provider
+  - gcp
+  - vertex
+  - gemini

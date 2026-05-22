@@ -1244,12 +1244,15 @@ def classify_bedrock_error(error_message: str) -> str:
 
 BEDROCK_CONTEXT_LENGTHS: Dict[str, int] = {
     # Anthropic Claude models on Bedrock
-    "anthropic.claude-opus-4-6":     200_000,
-    "anthropic.claude-sonnet-4-6":   200_000,
-    "anthropic.claude-sonnet-4-5":   200_000,
-    "anthropic.claude-haiku-4-5":    200_000,
-    "anthropic.claude-opus-4":       200_000,
-    "anthropic.claude-sonnet-4":     200_000,
+    # Claude 4.x/5.x models support 1M context via context-1m-2025-08-07 beta header.
+    # Sonnet 4.6 and Opus 4.6 default to 1M without the header; Sonnet 4/4.5/4.5 require it.
+    # See: https://repost.aws/questions/QU636ll_JOQxmoTp9kQblG2Q/how-do-i-enable-the-1m-context-window-for-claude-sonnet-4-5-on-amazon-bedrock
+    "anthropic.claude-opus-4-6":     1_000_000,   # 1M default (no beta needed)
+    "anthropic.claude-sonnet-4-6":   1_000_000,   # 1M default (no beta needed)
+    "anthropic.claude-sonnet-4-5":   1_000_000,   # 1M with context-1m-2025-08-07 beta
+    "anthropic.claude-haiku-4-5":    200_000,     # 200K (no 1M support yet)
+    "anthropic.claude-opus-4":       1_000_000,   # 1M with context-1m-2025-08-07 beta
+    "anthropic.claude-sonnet-4":     1_000_000,   # 1M with context-1m-2025-08-07 beta
     "anthropic.claude-3-5-sonnet":   200_000,
     "anthropic.claude-3-5-haiku":    200_000,
     "anthropic.claude-3-opus":       200_000,
@@ -1267,6 +1270,8 @@ BEDROCK_CONTEXT_LENGTHS: Dict[str, int] = {
     "mistral.mistral-large":         128_000,
     # DeepSeek
     "deepseek.v3":                   128_000,
+    # ZhipuAI GLM-5 on Bedrock
+    "zai.glm-5":                     202_752,
 }
 
 # Default for unknown Bedrock models
